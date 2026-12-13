@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Juegos</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(#BDE3FF,#FFE3F1);color:#3A2B5C;text-align:center}p{max-width:320px;margin:8px 18px;font-size:1.1rem}</style>
+</head>
+<body>
+<div id="m"><div style="font-size:4rem">⭐</div><p>Cargando los juegos…</p></div>
+<script>
+/* Página con micrófono: trae la app desde Apps Script y la abre aquí. El progreso se sigue guardando en Google. */
+(function () {
+  var K = 'juegos-abigail-api', C = 'juegos-app-html';
+  var valido = function (u) { return /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u || ''); };
+  var q = new URLSearchParams(location.search).get('api');
+  var api = valido(q) ? q : '';
+  try { if (api) localStorage.setItem(K, api); else api = localStorage.getItem(K) || ''; } catch (e) { /* sin memoria */ }
+  var guardada = '';
+  try { guardada = localStorage.getItem(C) || ''; } catch (e) { /* sin memoria */ }
+  function abrir(html) { document.open(); document.write(html); document.close(); }
+  function aviso(t) { document.getElementById('m').innerHTML = '<div style="font-size:4rem">⭐</div><p>' + t + '</p>'; }
+  if (!valido(api)) { aviso('Abre esta página una vez desde el enlace de tu app en Google (Apps Script).'); return; }
+  var listo = false;
+  var espera = guardada ? setTimeout(function () { if (!listo) { listo = true; abrir(guardada); } }, 3500) : 0;
+  fetch(api + '?app=html', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function (html) {
+      if (!/<html/i.test(html) || !/__abi/.test(html)) throw new Error('respuesta inesperada');
+      try { localStorage.setItem(C, html); } catch (e) { /* sin espacio */ }
+      if (listo) return; listo = true; clearTimeout(espera); abrir(html);
+    })
+    .catch(function () {
+      if (listo) return; listo = true; clearTimeout(espera);
+      if (guardada) abrir(guardada); else aviso('No pude cargar los juegos. Revisa el internet e intenta otra vez.');
+    });
+})();
+</script>
+</body>
+</html>
